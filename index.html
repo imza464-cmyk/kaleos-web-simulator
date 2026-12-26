@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr" data-theme="safak">
+<html lang="tr" data-theme="paper">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
@@ -36,17 +36,19 @@
     <!-- Top-Left Clock (SAAT_XY — directly on wallpaper, NO card) -->
     <div id="hero-clock" class="hero-clock-block">
       <div class="hero-time-row">
-        <span id="desk-clock" class="desk-clock">22:35</span>
+        <span id="desk-clock" class="desk-clock">12:41</span>
         <span id="desk-sec" class="desk-sec hidden">00</span>
       </div>
       <div id="desk-date" class="desk-date">26 Aralık Cumartesi</div>
     </div>
 
-    <!-- Floating Status Pill (safak::Hap — auto-slides to bottom-right if window overlaps top-right) -->
+    <!-- Left-Side Desktop Shortcut Icons (matching vnc_20261224_124133.png) -->
+    <div id="desk-shortcuts" class="desk-shortcuts" aria-label="Masaüstü kısayolları"></div>
+
+    <!-- Floating Status Pill (safak::Hap — compact Wi-Fi | Speaker | TR | Power) -->
     <div id="status-pill-wrap" class="status-pill-wrap">
       <div id="status-pill" class="status-pill" role="group" aria-label="Durum Hapı">
         <button id="pill-main-btn" type="button" class="pill-main-btn" title="Hızlı Ayarlar">
-          <span id="pill-clock" class="pill-clock">22:35</span>
           <span id="pill-wifi" class="pill-svg" title="Wi-Fi"></span>
           <span id="pill-vol" class="pill-svg" title="Ses"></span>
           <span id="pill-kb" class="pill-lang" title="Klavye düzeni">TR</span>
@@ -156,6 +158,7 @@
       <button type="button" data-ctx="wallpaper">Sonraki Duvar Kâğıdı</button>
       <button type="button" data-ctx="restore-cards">Tüm Kartları Göster</button>
       <div class="ctx-sep"></div>
+      <button type="button" data-ctx="theme-paper">Tema: Paper Light</button>
       <button type="button" data-ctx="theme-safak">Tema: Şafak</button>
       <button type="button" data-ctx="theme-obsidian">Tema: Obsidian Dark</button>
       <button type="button" data-ctx="theme-arctic">Tema: Arctic Glacier</button>

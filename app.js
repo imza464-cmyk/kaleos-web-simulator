@@ -6,6 +6,7 @@
   "use strict";
 
   const THEMES = {
+    paper: { name: "Paper Light", full: "KALEOS Paper Light" },
     safak: { name: "Şafak", full: "KALEOS Şafak" },
     obsidian: { name: "Obsidian Dark", full: "KALEOS Obsidian Dark" },
     arctic: { name: "Arctic Glacier", full: "KALEOS Arctic Glacier" },
@@ -20,10 +21,10 @@
   ];
 
   const MUSIC_TRACKS = [
+    { title: "broken_angel", artist: "Müzik", dur: 214 },
     { title: "Şafak Rüzgârı", artist: "KALEOS Ambience", dur: 225 },
     { title: "Silikon Nabzı", artist: "BCM2711 Synth", dur: 198 },
     { title: "Hisar Gecesi", artist: "Citadel Lo-Fi", dur: 254 },
-    { title: "Citadel Akşamı", artist: "Şafak Sesleri", dur: 210 },
   ];
 
   const PID_TABLE = [
@@ -97,10 +98,10 @@
   // Durum (Reactive SSOT)
   // ------------------------------------------------------------------
   const state = {
-    theme: "safak",
+    theme: "paper",
     wallpaper: "zemin",
     showClockSeconds: false,
-    cards: { calendar: true, system: true, music: true },
+    cards: { calendar: true, system: false, music: true },
     calOffset: 0,
     fontFamily: "Kale Sans",
     volume: 75,
@@ -130,7 +131,7 @@
     uptimeSec: 2145,
     musicPlaying: false,
     musicTrack: 0,
-    musicPos: 72,
+    musicPos: 0,
     settingsTab: 0,
     settingsQuery: "",
     filesPath: "/",
@@ -142,13 +143,21 @@
     camFilter: "normal",
     v3dShape: "cube",
     v3dSpeed: 1.0,
-    paintColor: "#cf5b3a",
+    paintColor: "#24459c",
     paintSize: 4,
-    termHistory: [],
-    termHistIdx: -1,
-    termLines: [
-      { cls: "accent", text: "KALEOS vLinux Pico Process (PID 11 · Core 3)" },
-      { cls: "muted", text: "Yardım için 'help', sistem özeti için 'neofetch', hız testi için 'ipc-bench' yazın." },
+    termActiveTab: 0,
+    termNextId: 2,
+    termTabs: [
+      {
+        id: 1,
+        name: "Oturum 1",
+        history: [],
+        histIdx: -1,
+        lines: [
+          { cls: "", text: "kaleos$ app install zorla_deneme.kale" },
+          { cls: "ok", text: "zorla 1.0.0 kuruldu. Açmak için: app run zorla" },
+        ],
+      },
     ],
     animusMessages: [
       { role: "bot", text: "Merhaba! Ben Animus (PID 8). Tema değiştirebilir, fanı kontrol edebilir, pencere açabilir veya KALEOS hakkında bilgi verebilirim." },
@@ -270,13 +279,12 @@
     $("desk-clock").textContent = `${hh}:${mm}`;
     $("desk-sec").textContent = ss;
     $("desk-sec").classList.toggle("hidden", !state.showClockSeconds);
-    $("pill-clock").textContent = `${hh}:${mm}`;
 
     const months = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
     const days = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
     $("desk-date").textContent = `${now.getDate()} ${months[now.getMonth()]} ${days[now.getDay()]}`;
 
-    // Status pill SVGs matching safak::icerik
+    // Status pill SVGs matching vnc_20261224_124133.png (Wi-Fi | Speaker | TR | Power)
     $("pill-wifi").innerHTML = state.wifiEnabled
       ? `<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M5 10.5a12 12 0 0 1 14 0"/><path d="M8.5 14a7 7 0 0 1 7 0"/><circle cx="12" cy="17.5" r="1.2" fill="currentColor" stroke="none"/></svg>`
       : `<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="var(--k-sub)" stroke-width="2.1" stroke-linecap="round"><path d="M5 10.5a12 12 0 0 1 14 0"/><path d="M8.5 14a7 7 0 0 1 7 0"/><line x1="5" y1="19" x2="19" y2="5" stroke="var(--k-accent)"/></svg>`;
@@ -293,11 +301,13 @@
     $("card-system").classList.toggle("card-hidden", !state.cards.system);
     $("card-music").classList.toggle("card-hidden", !state.cards.music);
 
-    // Music card
+    // Music card (matches vnc_20261224_124133.png: "Müzik · duruyor" when paused)
     const trk = MUSIC_TRACKS[state.musicTrack];
     $("music-title").textContent = trk.title;
-    $("music-sub").textContent = `Müzik · ${fmtMMSS(state.musicPos)} / ${fmtMMSS(trk.dur)}`;
-    $("music-bar-fill").style.width = `${Math.min(100, (state.musicPos / trk.dur) * 100)}%`;
+    $("music-sub").textContent = state.musicPlaying
+      ? `Müzik · ${fmtMMSS(state.musicPos)} / ${fmtMMSS(trk.dur)}`
+      : "Müzik · duruyor";
+    $("music-bar-fill").style.width = `${state.musicPos > 0 ? Math.min(100, (state.musicPos / trk.dur) * 100) : 0}%`;
     $("music-toggle").innerHTML = state.musicPlaying
       ? `<svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>`
       : `<svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>`;
@@ -386,9 +396,25 @@
   // ------------------------------------------------------------------
   // Dock, Ad Balonu, Launcher, Hızlı Ayarlar
   // ------------------------------------------------------------------
+  function renderDesktopShortcuts() {
+    const el = $("desk-shortcuts");
+    if (!el) return;
+    const shortcuts = [
+      { app: "calc", sprite: 9, label: "Sayaç" },
+      { app: "settings", sprite: 12, label: "Kontrol" },
+      { app: "terminal", sprite: 3, label: "Terminal" },
+    ];
+    el.innerHTML = shortcuts.map((s) => `
+      <button type="button" class="desk-shortcut" data-sc-app="${s.app}" title="${s.label}">
+        ${spriteHtml(s.sprite, 46)}
+        <span class="desk-shortcut-label">${s.label}</span>
+      </button>`).join("");
+    el.querySelectorAll("[data-sc-app]").forEach((b) => b.addEventListener("click", () => openApp(b.dataset.scApp)));
+  }
+
   function renderDock() {
     const dock = $("dock");
-    const iconPx = window.innerWidth < 768 ? 38 : 48;
+    const iconPx = window.innerWidth < 768 ? 36 : 44;
     const pinned = APP_DEFS.filter((a) => a.pinned);
     const extras = APP_DEFS.filter((a) => !a.pinned && state.windows[a.id]);
 
@@ -454,7 +480,7 @@
       { key: "wifiEnabled", label: "Wi-Fi", val: state.wifiEnabled },
       { key: "btEnabled", label: "Bluetooth", val: state.btEnabled },
       { key: "fanOn", label: "Fan", val: state.fanOn },
-      { key: "showClockSeconds", label: "Saniye", val: state.showClockSeconds },
+      { key: "sysCard", label: "Sistem Kartı", val: state.cards.system },
     ];
     $("quick-toggles").innerHTML = toggles.map((t) => `
       <button type="button" class="quick-tile${t.val ? " on" : ""}" data-q-toggle="${t.key}">
@@ -462,7 +488,9 @@
       </button>`).join("");
     $("quick-toggles").querySelectorAll("[data-q-toggle]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        state[btn.dataset.qToggle] = !state[btn.dataset.qToggle];
+        const k = btn.dataset.qToggle;
+        if (k === "sysCard") state.cards.system = !state.cards.system;
+        else state[k] = !state[k];
         renderQuickPanel(); syncHud();
         if (state.windows.settings) renderSettingsWindow();
       });
@@ -818,24 +846,87 @@
   }
 
   // ------------------------------------------------------------------
-  // 2. Terminal (PID 11)
+  // 2. Terminal (PID 11 — exact vnc_20261224_190715.png parity)
   // ------------------------------------------------------------------
+  function curTerm() {
+    if (!state.termTabs[state.termActiveTab]) state.termActiveTab = 0;
+    return state.termTabs[state.termActiveTab];
+  }
+
   function renderTerminalWindow() {
     const body = $("win-body-terminal");
     if (!body) return;
-    body.innerHTML = `<div id="term-out" class="term-surface"></div><div class="term-input-row"><span style="color:#5ed6cd">kale@rpi4:~$</span><input id="term-in" type="text" autocomplete="off" spellcheck="false" placeholder="komut yazın (ör. neofetch)"/></div>`;
+    const active = curTerm();
+    body.innerHTML = `
+      <div class="term-toolbar">
+        <div class="term-tabs">
+          ${state.termTabs.map((tab, i) => `
+            <div class="term-tab${i === state.termActiveTab ? " active" : ""}" data-term-tab="${i}">
+              <span>&gt;_ ${esc(tab.name)}</span>
+              ${state.termTabs.length > 1 ? `<button type="button" class="term-tab-close" data-term-close="${i}" title="Sekmeyi kapat">×</button>` : ""}
+            </div>`).join("")}
+          <button type="button" class="term-tool-btn" id="term-add-tab" title="Yeni oturum">+</button>
+        </div>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="term-user-badge"><span class="term-user-dot"></span>Kullanıcı</span>
+          <button type="button" class="term-tool-btn" id="term-clear-btn" title="Temizle">Temizle</button>
+          <button type="button" class="term-tool-btn" id="term-new-win-btn" title="Yeni oturum aç">Yeni pencere</button>
+        </div>
+      </div>
+      <div id="term-out" class="term-surface"></div>
+      <div class="term-input-row">
+        <span style="color:#93c5fd">kaleos$</span>
+        <input id="term-in" type="text" autocomplete="off" spellcheck="false" placeholder="komut yazın (ör. neofetch)"/>
+      </div>
+      <div class="term-statusbar">
+        <span class="term-status-usb"><span class="term-user-dot"></span>/usb</span>
+        <span id="term-dims">83×23 · ${active.lines.length} satır</span>
+      </div>`;
     paintTerm();
+
+    body.querySelectorAll("[data-term-tab]").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        if (e.target.closest("[data-term-close]")) return;
+        state.termActiveTab = Number(el.dataset.termTab);
+        renderTerminalWindow();
+      });
+    });
+    body.querySelectorAll("[data-term-close]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const idx = Number(btn.dataset.termClose);
+        state.termTabs.splice(idx, 1);
+        state.termActiveTab = Math.max(0, Math.min(state.termActiveTab, state.termTabs.length - 1));
+        renderTerminalWindow();
+      });
+    });
+    const addTab = () => {
+      state.termTabs.push({
+        id: state.termNextId,
+        name: `Oturum ${state.termNextId++}`,
+        history: [],
+        histIdx: -1,
+        lines: [{ cls: "ok", text: "Yeni KALEOS oturumu hazır. Yardım için 'help' yazın." }],
+      });
+      state.termActiveTab = state.termTabs.length - 1;
+      renderTerminalWindow();
+    };
+    $("term-add-tab").addEventListener("click", addTab);
+    $("term-new-win-btn").addEventListener("click", addTab);
+    $("term-clear-btn").addEventListener("click", () => { curTerm().lines = []; paintTerm(); });
+
     const inp = $("term-in");
     inp.addEventListener("keydown", (e) => {
+      const tab = curTerm();
       if (e.key === "Enter") {
         const cmd = inp.value.trim(); inp.value = "";
-        if (cmd) { state.termHistory.unshift(cmd); state.termHistIdx = -1; }
+        if (cmd) { tab.history.unshift(cmd); tab.histIdx = -1; }
         runTermCmd(cmd);
-      } else if (e.key === "ArrowUp" && state.termHistIdx + 1 < state.termHistory.length) {
-        inp.value = state.termHistory[++state.termHistIdx]; e.preventDefault();
+      } else if (e.key === "ArrowUp" && tab.histIdx + 1 < tab.history.length) {
+        inp.value = tab.history[++tab.histIdx]; e.preventDefault();
       } else if (e.key === "ArrowDown") {
-        if (state.termHistIdx > 0) inp.value = state.termHistory[--state.termHistIdx];
-        else { state.termHistIdx = -1; inp.value = ""; }
+        if (tab.histIdx > 0) inp.value = tab.history[--tab.histIdx];
+        else { tab.histIdx = -1; inp.value = ""; }
         e.preventDefault();
       }
     });
@@ -845,26 +936,35 @@
   function paintTerm() {
     const out = $("term-out");
     if (!out) return;
-    out.innerHTML = state.termLines.map((l) => {
-      const col = l.cls === "accent" ? "#5ed6cd" : l.cls === "err" ? "#f87171" : l.cls === "muted" ? "#94a3b8" : "#e2e8f0";
+    const tab = curTerm();
+    out.innerHTML = tab.lines.map((l) => {
+      const col = l.cls === "ok" ? "#4ade80" : l.cls === "accent" ? "#93c5fd" : l.cls === "err" ? "#f87171" : l.cls === "muted" ? "#94a3b8" : "#e2e8f0";
       return `<pre style="margin:0;white-space:pre-wrap;word-break:break-word;color:${col}">${esc(l.text)}</pre>`;
     }).join("");
     out.scrollTop = out.scrollHeight;
+    if ($("term-dims")) $("term-dims").textContent = `83×23 · ${tab.lines.length} satır`;
   }
 
   function runTermCmd(raw) {
-    state.termLines.push({ cls: "accent", text: `kale@rpi4:~$ ${raw}` });
+    const tab = curTerm();
+    tab.lines.push({ cls: "", text: `kaleos$ ${raw}` });
     const parts = raw.split(/\s+/).filter(Boolean);
     const cmd = (parts[0] || "").toLowerCase();
     const arg = parts.slice(1).join(" ");
-    const push = (t, c = "") => state.termLines.push({ cls: c, text: t });
+    const push = (t, c = "") => tab.lines.push({ cls: c, text: t });
     if (!cmd) { paintTerm(); return; }
-    if (cmd === "help") push("Komutlar: help, neofetch, uname -a, ps, ipc-bench, ls [dizin], cat <yol>, echo <metin>, date, uptime, theme <safak|obsidian|arctic|emerald>, open <uyg>, clear");
-    else if (cmd === "clear") state.termLines = [];
-    else if (cmd === "uname") push("KALEOS kale-rpi4 1.0.0-BETA aarch64 BCM2711 Cortex-A72 (Web Simulator)");
-    else if (cmd === "neofetch") push(`OS:      KALEOS v1.0-BETA (Safak Desktop)\nTarget:  Raspberry Pi 4 Model B (BCM2711)\nShell:   kale_shell (PID 10)\nTheme:   ${THEMES[state.theme].full}\nRes:     ${state.resolution}\nTemp:    ${Math.round(state.tempC)}°C (Fan: ${state.fanOn ? "ON" : "OFF"})\nIPC p50: 2.056 cycles (~1.37 µs) | 727k RPC/s`, "accent");
+    if (cmd === "help") push("Komutlar: help, app install <paket>, app run <ad>, neofetch, uname -a, ps, ipc-bench, ls [dizin], cat <yol>, echo <metin>, date, uptime, theme <paper|safak|obsidian|arctic|emerald>, open <uyg>, clear");
+    else if (cmd === "clear") tab.lines = [];
+    else if (cmd === "app") {
+      const sub = (parts[1] || "").toLowerCase();
+      const pkg = (parts[2] || "ornek.kale").replace(/\.kale$/i, "");
+      if (sub === "install") push(`${pkg} 1.0.0 kuruldu. Açmak için: app run ${pkg}`, "ok");
+      else if (sub === "run") push(`${pkg} başlatılıyor… (Web simülatöründe demo amaçlı)`, "ok");
+      else push("Kullanım: app install <paket.kale> | app run <ad>", "err");
+    } else if (cmd === "uname") push("KALEOS kale-rpi4 1.0.0-BETA aarch64 BCM2711 Cortex-A72 (Web Simulator)");
+    else if (cmd === "neofetch") push(`OS:      KALEOS v1.0-BETA (Safak Desktop)\nTarget:  Raspberry Pi 4 Model B (BCM2711)\nShell:   kale_shell (PID 10)\nTheme:   ${THEMES[state.theme].full}\nRes:     ${state.resolution}\nTemp:    ${Math.round(state.tempC)}°C (Fan: ${state.fanOn ? "ON" : "OFF"})\nIPC p50: 2.056 cycles (~1.37 µs) | 727k RPC/s`, "ok");
     else if (cmd === "ps") push(["PID  NAME               CORE    STATUS   MEM", ...PID_TABLE.map((p) => `${String(p.pid).padEnd(4)} ${p.name.padEnd(18)} ${p.core.padEnd(7)} ${p.status.padEnd(8)} ${p.mem}`)].join("\n"));
-    else if (cmd === "ipc-bench") push("Fastpath V2 / Direct-Switch Referans (BCM2711):\n  Combined Call/Reply p50 : 2.056 cycles (~1.37 us)\n  Throughput              : 727,802 RPC/s\n  One-way latency         : 1.028 cycles (~685 ns)", "accent");
+    else if (cmd === "ipc-bench") push("Fastpath V2 / Direct-Switch Referans (BCM2711):\n  Combined Call/Reply p50 : 2.056 cycles (~1.37 us)\n  Throughput              : 727,802 RPC/s\n  One-way latency         : 1.028 cycles (~685 ns)", "ok");
     else if (cmd === "ls") {
       const dir = arg ? (arg.startsWith("/") ? arg : `/${arg}`) : "/";
       const e = listVfsDir(dir);
@@ -875,12 +975,12 @@
     else if (cmd === "uptime") push(`up ${Math.floor(state.uptimeSec / 60)} min, ${state.uptimeSec % 60} sec`);
     else if (cmd === "theme") {
       const k = foldTr(arg);
-      if (THEMES[k]) { applyTheme(k); push(`Tema: ${THEMES[k].full}`, "accent"); }
-      else push("Kullanım: theme <safak|obsidian|arctic|emerald>", "err");
+      if (THEMES[k]) { applyTheme(k); push(`Tema: ${THEMES[k].full}`, "ok"); }
+      else push("Kullanım: theme <paper|safak|obsidian|arctic|emerald>", "err");
     } else if (cmd === "open") {
       const map = { dosyalar: "files", tarayici: "browser", terminal: "terminal", not: "notepad", resimler: "images", muzik: "music", video: "video", kamera: "camera", hesap: "calc", studyo: "v3d", animus: "animus", ayarlar: "settings", gorev: "taskmgr", paint: "paint" };
       const id = map[foldTr(arg)];
-      if (id) { openApp(id); push(`Açıldı: ${id}`, "accent"); }
+      if (id) { openApp(id); push(`Açıldı: ${id}`, "ok"); }
       else push("Bilinmeyen uygulama.", "err");
     } else push(`Komut bulunamadı: ${cmd}`, "err");
     paintTerm();
@@ -983,7 +1083,8 @@
       state.animusMessages.push({ role: "user", text: msg });
       const f = foldTr(msg);
       let reply = "Bunu anlayamadım. 'Tema Obsidian', 'Tema Şafak', 'Fanı kapat', 'Terminal aç' veya 'Sıcaklık kaç?' deneyebilirsin.";
-      if (f.includes("safak")) { applyTheme("safak"); reply = "Tema Şafak olarak değiştirildi."; }
+      if (f.includes("paper") || f.includes("gri")) { applyTheme("paper"); reply = "Tema Paper Light olarak değiştirildi."; }
+      else if (f.includes("safak")) { applyTheme("safak"); reply = "Tema Şafak olarak değiştirildi."; }
       else if (f.includes("obsidian")) { applyTheme("obsidian"); reply = "Tema Obsidian Dark olarak değiştirildi."; }
       else if (f.includes("arctic")) { applyTheme("arctic"); reply = "Tema Arctic Glacier olarak değiştirildi."; }
       else if (f.includes("emerald")) { applyTheme("emerald"); reply = "Tema Emerald Matrix olarak değiştirildi."; }
@@ -1250,6 +1351,7 @@
   }
 
   function init() {
+    renderDesktopShortcuts();
     renderCalendar();
     renderQuickPanel();
     renderDock();

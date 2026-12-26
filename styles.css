@@ -1,7 +1,34 @@
 /* KALEOS — Gerçek RPi4 Şafak Masaüstü Web Simülatörü */
 
-/* 1. KALEOS Şafak (theme/packs/safak.rs — varsayılan) */
+/* 0. KALEOS Paper Light (theme/packs/paper_light.rs — live RPi4 default in vnc_20261224 captures) */
 :root,
+html[data-theme="paper"] {
+  --k-panel: rgba(213, 220, 232, 0.94);
+  --k-panel-glass: rgba(213, 220, 232, 0.90);
+  --k-titlebar: #c4ccda;
+  --k-sidebar: #cad2e0;
+  --k-field: #dce2ec;
+  --k-border: rgba(30, 58, 138, 0.16);
+  --k-edge: rgba(255, 255, 255, 0.72);
+  --k-accent: #24459c;
+  --k-accent-soft: rgba(36, 69, 156, 0.12);
+  --k-accent-border: rgba(36, 69, 156, 0.42);
+  --k-on-accent: #ffffff;
+  --k-text: #0f172a;
+  --k-sub: #334155;
+  --k-track: rgba(15, 23, 42, 0.14);
+  --k-turkuaz: #1f7f86;
+  --k-mavi: #3b5998;
+  --k-shadow: 0 14px 36px rgba(15, 23, 42, 0.28), 0 2px 6px rgba(15, 23, 42, 0.12);
+  --k-shadow-sm: 0 8px 22px rgba(15, 23, 42, 0.22);
+  --k-term-bg: #0d131f;
+  --k-is-dark: 0;
+  --k-ok: #1f7f86;
+  --k-warn: #b45309;
+  --k-danger: #dc2626;
+}
+
+/* 1. KALEOS Şafak (theme/packs/safak.rs) */
 html[data-theme="safak"] {
   --k-panel: #fffaf3;
   --k-panel-glass: rgba(255, 250, 243, 0.94);
@@ -150,15 +177,15 @@ body.font-kale-kalem {
 }
 
 .music-cover {
-  width: 92px;
-  height: 92px;
+  width: 82px;
+  height: 82px;
   border-radius: 12px;
   flex-shrink: 0;
   background-image: url("assets/simge.png");
   background-repeat: no-repeat;
-  background-size: 640px 252px;
-  background-position: 0px -160px;
-  box-shadow: 0 4px 12px rgba(38, 42, 78, 0.14);
+  background-size: 570.43px 224.61px;
+  background-position: 0px -142.61px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
 }
 
 .kale-icon-sprite {
@@ -275,12 +302,12 @@ body.font-kale-kalem {
 /* Top-Left Big White Clock (SAAT_XY — directly on wallpaper, no card) */
 .hero-clock-block {
   position: fixed;
-  left: 52px;
-  top: 42px;
+  left: 44px;
+  top: 34px;
   z-index: 4;
   pointer-events: none;
   color: #ffffff;
-  text-shadow: 0 3px 16px rgba(30, 32, 70, 0.45), 0 1px 3px rgba(30, 32, 70, 0.35);
+  text-shadow: 0 2px 14px rgba(15, 23, 42, 0.36);
 }
 
 .hero-time-row {
@@ -291,64 +318,105 @@ body.font-kale-kalem {
 }
 
 .desk-clock {
-  font-size: clamp(68px, 7.6vw, 108px);
-  font-weight: 300;
-  letter-spacing: -0.05em;
+  font-size: clamp(64px, 6.2vw, 88px);
+  font-weight: 200;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
 
 .desk-sec {
-  font-size: 36px;
-  font-weight: 400;
+  font-size: 30px;
+  font-weight: 300;
   opacity: 0.92;
   font-variant-numeric: tabular-nums;
 }
 
 .desk-date {
-  margin-top: 8px;
-  margin-left: 4px;
-  font-size: 20px;
-  font-weight: 500;
+  margin-top: 6px;
+  margin-left: 2px;
+  font-size: 18px;
+  font-weight: 400;
   opacity: 0.96;
+}
+
+/* Left-Side Desktop Shortcut Icons (vnc_20261224_124133.png) */
+.desk-shortcuts {
+  position: fixed;
+  left: 44px;
+  top: 196px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.desk-shortcut {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: 68px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 2px;
+  transition: transform 140ms ease;
+}
+
+.desk-shortcut:hover {
+  transform: translateY(-2px);
+}
+
+.desk-shortcut-label {
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: rgba(22, 30, 52, 0.72);
+  color: #f8fafc;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
 }
 
 /* Floating Status Pill (safak::Hap) */
 .status-pill-wrap {
   position: fixed;
-  top: 32px;
-  right: 48px;
+  top: 24px;
+  right: 44px;
   z-index: 900;
   transition: top 260ms cubic-bezier(0.22, 1, 0.36, 1), right 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .status-pill-wrap.at-bottom {
-  top: calc(100dvh - 82px);
+  top: calc(100dvh - 70px);
   right: 24px;
 }
 
 .status-pill {
   display: inline-flex;
   align-items: center;
-  height: 46px;
-  padding: 0 14px 0 16px;
-  border-radius: 15px;
-  background: var(--k-panel);
+  height: 40px;
+  padding: 0 10px 0 14px;
+  border-radius: 12px;
+  background: var(--k-panel-glass);
   border: 1px solid var(--k-edge);
+  backdrop-filter: blur(12px);
   box-shadow: var(--k-shadow-sm);
-  gap: 12px;
+  gap: 10px;
   color: var(--k-text);
 }
 
 .pill-main-btn {
   display: inline-flex;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
   background: transparent;
   border: none;
   color: inherit;
   cursor: pointer;
   padding: 4px 2px;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -399,14 +467,14 @@ body.font-kale-kalem {
 /* Right Column Cards (safak::kart) */
 .desk-cards-col {
   position: fixed;
-  right: 48px;
-  top: 98px;
-  width: 356px;
+  right: 44px;
+  top: 82px;
+  width: 320px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
   z-index: 6;
-  max-height: calc(100dvh - 208px);
+  max-height: calc(100dvh - 180px);
   overflow-y: auto;
   overflow-x: visible;
   padding: 10px 10px 10px 0;
@@ -416,10 +484,11 @@ body.font-kale-kalem {
 .safak-card {
   position: relative;
   border-radius: 16px;
-  background: var(--k-panel);
+  background: var(--k-panel-glass);
   border: 1px solid var(--k-edge);
+  backdrop-filter: blur(14px);
   box-shadow: var(--k-shadow-sm);
-  padding: 16px 20px;
+  padding: 15px 18px;
   color: var(--k-text);
   transition: transform 180ms ease, opacity 180ms ease;
 }
@@ -693,17 +762,18 @@ body.font-kale-kalem {
 .dock {
   position: fixed;
   left: 50%;
-  bottom: 18px;
+  bottom: 16px;
   transform: translateX(-50%);
   z-index: 950;
   display: flex;
   align-items: center;
-  gap: 8px;
-  height: 76px;
-  padding: 0 16px;
-  border-radius: 20px;
-  background: var(--k-panel);
+  gap: 7px;
+  height: 66px;
+  padding: 0 14px;
+  border-radius: 16px;
+  background: var(--k-panel-glass);
   border: 1px solid var(--k-edge);
+  backdrop-filter: blur(16px);
   box-shadow: var(--k-shadow);
   max-width: calc(100vw - 20px);
   overflow-x: auto;
@@ -711,8 +781,8 @@ body.font-kale-kalem {
 
 .dock-btn {
   position: relative;
-  width: 50px;
-  height: 58px;
+  width: 46px;
+  height: 52px;
   border: none;
   background: transparent;
   display: flex;
@@ -720,38 +790,39 @@ body.font-kale-kalem {
   justify-content: center;
   cursor: pointer;
   flex-shrink: 0;
-  border-radius: 12px;
+  border-radius: 11px;
   transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dock-btn:hover {
-  transform: translateY(-5px) scale(1.06);
+  transform: translateY(-4px) scale(1.06);
 }
 
 .dock-indicator {
   position: absolute;
   bottom: 1px;
-  width: 14px;
-  height: 3.5px;
+  width: 5px;
+  height: 5px;
   border-radius: 9999px;
   background: var(--k-accent);
 }
 
 .dock-indicator.focused {
-  width: 22px;
+  width: 14px;
+  height: 3.5px;
 }
 
 .dock-sep {
   width: 1px;
-  height: 40px;
+  height: 36px;
   background: var(--k-border);
-  margin: 0 6px;
+  margin: 0 4px;
   flex-shrink: 0;
 }
 
 .dock-balon {
   position: fixed;
-  bottom: 102px;
+  bottom: 90px;
   transform: translateX(-50%);
   z-index: 980;
   padding: 6px 14px;
@@ -1207,7 +1278,101 @@ body.font-kale-kalem {
   color: var(--k-text);
 }
 
-/* Terminal */
+/* Terminal (vnc_20261224_190715.png parity) */
+.term-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 8px;
+  background: var(--k-titlebar);
+  border-bottom: 1px solid var(--k-border);
+}
+
+.term-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.term-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 8px 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--k-border);
+  background: var(--k-field);
+  color: var(--k-sub);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.term-tab.active {
+  background: var(--k-panel);
+  color: var(--k-text);
+  border-color: var(--k-accent-border);
+}
+
+.term-tab-close {
+  border: none;
+  background: transparent;
+  color: var(--k-sub);
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1;
+  padding: 0 2px;
+}
+
+.term-tab-close:hover {
+  color: var(--k-accent);
+}
+
+.term-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1px solid var(--k-border);
+  background: var(--k-field);
+  color: var(--k-text);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.term-tool-btn:hover {
+  border-color: var(--k-accent);
+  color: var(--k-accent);
+}
+
+.term-user-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 9999px;
+  background: var(--k-accent-soft);
+  border: 1px solid var(--k-accent-border);
+  color: var(--k-accent);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.term-user-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--k-accent);
+}
+
 .term-surface {
   background: var(--k-term-bg);
   color: #e2e8f0;
@@ -1224,9 +1389,9 @@ body.font-kale-kalem {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 14px;
+  padding: 7px 14px;
   background: var(--k-term-bg);
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 12.5px;
 }
@@ -1241,11 +1406,33 @@ body.font-kale-kalem {
   font-size: inherit;
 }
 
+.term-statusbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 12px;
+  background: var(--k-titlebar);
+  border-top: 1px solid var(--k-border);
+  font-size: 11.5px;
+  color: var(--k-sub);
+}
+
+.term-status-usb {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+  color: var(--k-accent);
+}
+
 /* Responsive Mobile Rules */
 @media (max-width: 767px) {
   .hero-clock-block {
     left: 20px;
     top: 24px;
+  }
+  .desk-shortcuts {
+    display: none;
   }
   .desk-clock {
     font-size: 54px;
@@ -1287,14 +1474,14 @@ body.font-kale-kalem {
   }
   .dock {
     bottom: 10px;
-    height: 64px;
+    height: 58px;
     padding: 0 10px;
     gap: 4px;
-    border-radius: 16px;
+    border-radius: 14px;
   }
   .dock-btn {
-    width: 40px;
-    height: 48px;
+    width: 38px;
+    height: 44px;
   }
   .k-win {
     left: 6px !important;
