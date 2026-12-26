@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="obsidian">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>KALEOS — Şafak Masaüstü Web Simülatörü</title>
+  <meta name="description" content="KALEOS Şafak Masaüstü interaktif web simülatörü — Kontrol Merkezi, vLinux Terminal, Dosya Yöneticisi, Not Defteri, Görev Yöneticisi, Animus AI ve Hesap Makinesi." />
+  <meta property="og:title" content="KALEOS — Şafak Masaüstü Web Simülatörü" />
+  <meta property="og:description" content="Tarayıcıda çalışan etkileşimli KALEOS masaüstü önizlemesi: Obsidian, Şafak ve Hisar temaları, çoklu pencere yöneticisi, canlı telemetri ve Türkçe komutlar." />
+  <meta property="og:type" content="website" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="styles.css" />
+  <script defer src="app.js"></script>
+</head>
+<body class="overflow-hidden select-none">
+
+  <!-- Brightness overlay -->
+  <div id="brightness-veil" aria-hidden="true"></div>
+
+  <!-- Boot Splash Overlay (safak::acilis) -->
+  <div id="boot-splash" class="boot-splash">
+    <div class="boot-card">
+      <div class="boot-emblem-wrap">
+        <div class="boot-emblem-glow"></div>
+        <svg viewBox="0 0 96 96" class="boot-emblem" aria-label="KALEOS Amblemi">
+          <defs>
+            <linearGradient id="bootMetal" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#e2e8f0" stop-opacity="0.95" />
+              <stop offset="45%" stop-color="#64748b" stop-opacity="0.92" />
+              <stop offset="100%" stop-color="#1e293b" stop-opacity="0.98" />
+            </linearGradient>
+            <linearGradient id="bootGem" x1="0.2" y1="0" x2="0.8" y2="1">
+              <stop offset="0%" stop-color="#5eead4" />
+              <stop offset="55%" stop-color="#14b8a6" />
+              <stop offset="100%" stop-color="#065f46" />
+            </linearGradient>
+          </defs>
+          <polygon points="48,6 82,22 76,66 48,90 20,66 14,22" fill="url(#bootMetal)" stroke="#22d3bc" stroke-width="1.6" stroke-opacity="0.7" />
+          <polygon points="48,13 74,26 69,62 48,82 27,62 22,26" fill="#090d12" fill-opacity="0.94" />
+          <polygon points="48,22 66,34 61,58 48,70 35,58 30,34" fill="url(#bootGem)" />
+          <path d="M40,34 L40,60 M40,47 L57,34 M45,44 L58,59" stroke="#f0fdfa" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.95" />
+        </svg>
+      </div>
+      <div class="boot-title">KALEOS</div>
+      <div id="boot-stage" class="boot-stage">EL1 Çekirdek başlatılıyor…</div>
+      <div class="boot-bar-track">
+        <div id="boot-bar-fill" class="boot-bar-fill"></div>
+      </div>
+      <button id="boot-skip" type="button" class="boot-skip-btn">Geç</button>
+    </div>
+  </div>
+
+  <!-- Desktop Surface -->
+  <div id="desktop" class="desktop" data-wallpaper="obsidian-flow">
+
+    <!-- Wallpaper decorative SVG layer -->
+    <div id="wallpaper-art" class="wallpaper-art" aria-hidden="true"></div>
+
+    <!-- Top-Right Floating Status Pill (safak::Hap) -->
+    <div class="top-right-hud">
+      <div class="sim-honest-badge" title="Saf HTML/CSS/JS arayüz simülatörü — gerçek çekirdek kodu içermez">
+        <span class="sim-dot"></span>
+        <span>Web Simülatörü</span>
+      </div>
+      <button id="status-pill" type="button" class="status-pill" aria-label="Hızlı Ayarlar">
+        <span id="pill-wifi" class="pill-item" title="Wi-Fi">
+          <span id="pill-wifi-dot" class="status-dot"></span>
+          <span class="hidden sm:inline" id="pill-wifi-txt">Wi-Fi</span>
+        </span>
+        <span class="pill-sep"></span>
+        <span id="pill-vol" class="pill-item" title="Ses">
+          <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>
+          <span id="pill-vol-txt">%75</span>
+        </span>
+        <span class="pill-sep hidden sm:inline-block"></span>
+        <span id="pill-kb" class="pill-item hidden sm:inline-flex" title="Klavye düzeni">TR-Q</span>
+        <span class="pill-sep"></span>
+        <span id="pill-clock" class="pill-clock">22:00</span>
+      </button>
+    </div>
+
+    <!-- Left-Top Şafak Desktop Layer -->
+    <div id="safak-layer" class="safak-layer">
+      <div class="hero-clock-block">
+        <div id="desk-clock" class="desk-clock">22:00</div>
+        <div id="desk-date" class="desk-date">Cumartesi, 26 Aralık</div>
+      </div>
+
+      <div id="desk-cards" class="desk-cards">
+        <!-- Calendar Card -->
+        <section id="card-calendar" class="desk-card">
+          <div class="desk-card-head">
+            <span>Takvim</span>
+            <span id="cal-month-label" class="desk-card-muted">Aralık</span>
+          </div>
+          <div id="cal-grid" class="cal-grid"></div>
+        </section>
+
+        <!-- Telemetry Card -->
+        <section id="card-telemetry" class="desk-card">
+          <div class="desk-card-head">
+            <span>Sistem</span>
+            <span id="desk-temp-label" class="desk-card-accent">47°C</span>
+          </div>
+          <div class="tele-row">
+            <span>CPU</span>
+            <div class="tele-track"><div id="desk-cpu-bar" class="tele-fill" style="width:24%"></div></div>
+            <span id="desk-cpu-val" class="tele-num">%24</span>
+          </div>
+          <div class="tele-row">
+            <span>RAM</span>
+            <div class="tele-track"><div id="desk-ram-bar" class="tele-fill ok" style="width:28%"></div></div>
+            <span id="desk-ram-val" class="tele-num">%28</span>
+          </div>
+          <div class="tele-foot">
+            <span>IPC p50</span>
+            <span class="font-mono">1.37 µs</span>
+          </div>
+        </section>
+
+        <!-- Music Card -->
+        <section id="card-music" class="desk-card desk-music-card">
+          <div class="music-art" aria-hidden="true">
+            <svg viewBox="0 0 32 32" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 24V7l14-3v17"></path>
+              <circle cx="9" cy="24" r="3"></circle>
+              <circle cx="23" cy="21" r="3"></circle>
+            </svg>
+          </div>
+          <div class="music-meta">
+            <div id="music-title" class="music-title">Şafak Rüzgârı</div>
+            <div id="music-artist" class="music-artist">KALEOS Ambience</div>
+            <div class="music-bar-track"><div id="music-bar-fill" class="music-bar-fill"></div></div>
+          </div>
+          <div class="music-controls">
+            <button id="music-toggle" type="button" class="music-btn" title="Oynat / Duraklat">▶</button>
+            <button id="music-next" type="button" class="music-btn" title="Sonraki parça">⏭</button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Windows Container -->
+    <div id="windows-layer" class="windows-layer"></div>
+
+    <!-- Bottom Floating Şafak Dock -->
+    <nav id="dock" class="dock" aria-label="KALEOS Dock"></nav>
+
+    <!-- KALEOS Launcher Menu -->
+    <div id="launcher-menu" class="overlay-panel launcher-menu hidden">
+      <div class="launcher-search-box">
+        <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+        </svg>
+        <input id="launcher-search" type="text" autocomplete="off" placeholder="Uygulama ara…" />
+      </div>
+      <div id="launcher-grid" class="launcher-grid"></div>
+      <div class="launcher-foot">
+        <span class="launcher-foot-info">KALEOS v1.0-BETA · Web Simülatörü</span>
+        <span class="launcher-foot-kbd">Alt+Space</span>
+      </div>
+    </div>
+
+    <!-- Quick Settings Flyout (safak::hizli) -->
+    <div id="quick-panel" class="overlay-panel quick-panel hidden">
+      <div class="quick-head">
+        <span>Hızlı Ayarlar</span>
+        <button id="quick-open-settings" type="button" class="quick-link-btn">Tümü →</button>
+      </div>
+      <div class="quick-toggles" id="quick-toggles"></div>
+      <div class="quick-slider-group">
+        <label class="quick-slider-label">
+          <span>Ses</span>
+          <span id="quick-vol-val" class="font-mono">%75</span>
+        </label>
+        <input id="quick-vol-slider" type="range" min="0" max="100" value="75" class="kale-slider w-full" />
+      </div>
+      <div class="quick-slider-group">
+        <label class="quick-slider-label">
+          <span>Parlaklık</span>
+          <span id="quick-bright-val" class="font-mono">%90</span>
+        </label>
+        <input id="quick-bright-slider" type="range" min="30" max="100" value="90" class="kale-slider w-full" />
+      </div>
+      <div class="quick-themes">
+        <span class="quick-themes-label">Tema</span>
+        <div class="quick-theme-pills" id="quick-theme-pills"></div>
+      </div>
+    </div>
+
+    <!-- Desktop Right-Click Context Menu -->
+    <div id="ctx-menu" class="overlay-panel ctx-menu hidden">
+      <button type="button" data-ctx="settings">Kontrol Merkezi</button>
+      <button type="button" data-ctx="terminal">Terminal Aç</button>
+      <button type="button" data-ctx="wallpaper">Sonraki Duvar Kâğıdı</button>
+      <button type="button" data-ctx="cards">Masaüstü Kartlarını Göster/Gizle</button>
+      <div class="ctx-sep"></div>
+      <button type="button" data-ctx="theme-obsidian">Tema: Obsidian</button>
+      <button type="button" data-ctx="theme-safak">Tema: Şafak</button>
+      <button type="button" data-ctx="theme-hisar">Tema: Hisar</button>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-area" class="toast-area" aria-live="polite"></div>
+
+  </div>
+</body>
+</html>
